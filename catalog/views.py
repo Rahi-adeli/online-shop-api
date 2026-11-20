@@ -1,6 +1,6 @@
 from rest_framework import generics
-from .models import Product
-from .serializers import ProductSerializer
+from .models import Product,Category
+from .serializers import ProductSerializer, CategorySerializer
 
 
 class ProductListAPIView(generics.ListAPIView):
@@ -13,3 +13,6 @@ class ProductDetailAPIView(generics.RetrieveAPIView):
     serializer_class = ProductSerializer
     lookup_field = 'slug'
 
+class CategoryListAPIView(generics.ListAPIView):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
