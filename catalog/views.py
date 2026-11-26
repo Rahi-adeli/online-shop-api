@@ -11,11 +11,19 @@ class ProductListAPIView(generics.ListCreateAPIView):
 
 
 class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Product.objects.filter(is_active=True)
+    
     serializer_class = ProductSerializer
     lookup_field = 'slug'
     permission_classes = [IsAdminOrReadOnly]
 
+    def perform_destroy(self, instance):
+        instance.is_active = False
+        instance.save()
+
+    def get_queryset(self):
+        if self.request.user.is_staff:
+            return Product.objects.all()
+        return Product.objects.filter(is_active = True)
 
 class CategoryListAPIView(generics.ListAPIView):
     queryset = Category.objects.all()
