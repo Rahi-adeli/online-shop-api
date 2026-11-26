@@ -9,11 +9,17 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only = True, validators = [validate_password])
+    password = serializers.CharField(write_only = True)
 
     class Meta:
         model = User
         fields = ['username', 'email','phone','password'] 
+
+    def validate(self, attrs):
+        temp_user = User(username = attrs.get('username'),email = attrs.get('email',))
+        validate_password(attrs['password'], temp_user)
+
+        return attrs
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
