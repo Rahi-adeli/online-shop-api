@@ -18,6 +18,38 @@ class CartItemSerializer(serializers.ModelSerializer):
         model = CartItem
         fields = ['id', 'product','product_id','quantity','line_total']
 
+
+    def create(self,validated_data):
+        cart = validated_data['cart']
+        product = validated_data['product']
+        quantity = validated_data['quantity']
+
+        item, created = CartItem.objects.get_or_create(
+            cart =  cart, product = product,
+            defaults={'quantity': quantity}
+        )
+        if not created:
+            item.quantity += quantity
+            item.save()
+        return item
+
+
+    def validate_quantity(self, value):
+        if value < 1:
+            raise serializers.ValidationError('quantity must be at least 1.')
+        return value
+
+    def validate(self,attrs):
+        user = self.context['request'].user
+        product = attrs['product']
+
+        existing = CartItem.objects.filter(cart__user = user,product = product).first()
+        already = existing.quantity if existing else 0
+
+        if already + attrs['quantity'] > product.stock:
+            raise serializers.ValidationError('not enough in stock')
+        return attrs
+
     def get_line_total (self,obj):
         return obj.product.price * obj.quantity
 
