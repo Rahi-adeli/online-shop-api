@@ -4,9 +4,14 @@ from .serializers import CartSerializer,CartItemSerializer,CartItemUpdateSeriali
 from .models import Cart, CartItem
 
 
-class CartAPIView(generics.RetrieveAPIView):
+class CartAPIView(generics.RetrieveDestroyAPIView):
     serializer_class = CartSerializer
     permission_classes = [IsAuthenticated]
+
+
+    def perform_destroy(self,instance):
+        instance.items.all().delete()
+
 
     def get_object(self):
        cart, created = Cart.objects.get_or_create(user=self.request.user)
