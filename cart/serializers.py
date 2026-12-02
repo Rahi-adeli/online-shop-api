@@ -54,6 +54,20 @@ class CartItemSerializer(serializers.ModelSerializer):
         return obj.product.price * obj.quantity
 
 
+
+class CartItemUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CartItem
+        fields = ['id','quantity']
+
+    def validate_quantity(self,value):
+        if value < 1:
+            raise serializers.ValidationError('quantity must be at least 1.')
+        if value > self.instance.product.stock:
+            raise serializers.ValidationError('not enough product in stock.')
+        return value 
+
+
 class CartSerializer(serializers.ModelSerializer):
     items = CartItemSerializer(many = True , read_only = True)
     total = serializers.SerializerMethodField()

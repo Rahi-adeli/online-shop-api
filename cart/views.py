@@ -1,7 +1,7 @@
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
-from .serializers import CartSerializer,CartItemSerializer
-from .models import Cart
+from .serializers import CartSerializer,CartItemSerializer,CartItemUpdateSerializer
+from .models import Cart, CartItem
 
 
 class CartAPIView(generics.RetrieveAPIView):
@@ -20,3 +20,11 @@ class CartItemCreateAPIView(generics.CreateAPIView):
     def perform_create(self, serializer):
        cart, created = Cart.objects.get_or_create(user=self.request.user)
        serializer.save(cart=cart)
+
+
+class CartItemDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = CartItemUpdateSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return CartItem.objects.filter(cart__user = self.request.user)
