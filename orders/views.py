@@ -52,3 +52,28 @@ class OrderDetailAPIView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return Order.objects.filter(user=self.request.user)
+
+
+class OrderCancelAPIView(generics.GenericAPIView):
+    serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Order.objects.filter(user=self.request.user)
+
+    def post(self,request,*args,**kwargs):
+        with transaction.atomic():
+            order = self.get_object()
+
+            if order.status != Order.Status.PENDING:
+                raise ValidationError('Only pending orders can be cancelled.')
+
+            for item in order.items.all():
+                product = Product.objects.select_for_update().get(pk=item.product_id)
+                product.stock += item.quantity
+                product.save()
+
+            order.status = Order.Status.CANCELLED
+            order.save()
+
+        return Response(OrderSerializer(order).data)
