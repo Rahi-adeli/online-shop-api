@@ -8,9 +8,12 @@ from catalog.models import Product
 from .models import Order, OrderItem
 from .serializers import OrderSerializer
 
-class OrderCreateAPIView(generics.CreateAPIView):
+class OrderCreateAPIView(generics.ListCreateAPIView):
     serializer_class = OrderSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Order.objects.filter(user = self.request.user).order_by('-created_at')
 
     def create(self, request, *args, **kwargs):
         with transaction.atomic():
@@ -23,8 +26,7 @@ class OrderCreateAPIView(generics.CreateAPIView):
             order = Order.objects.create(user=request.user)
 
             for item in items:
-                product = item.product
-
+                product = Product.objects.select_for_update().get(pk=item.product_id)
                 if item.quantity > product.stock:
                     raise ValidationError(f'Not enough stock for {product.name}.')
 
@@ -41,3 +43,12 @@ class OrderCreateAPIView(generics.CreateAPIView):
             items.delete()
 
         return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+
+
+
+class OrderDetailAPIView(generics.RetrieveAPIView):
+    serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Order.objects.filter(user=self.request.user)
