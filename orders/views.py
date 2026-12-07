@@ -7,6 +7,9 @@ from cart.models import Cart
 from catalog.models import Product
 from .models import Order, OrderItem
 from .serializers import OrderSerializer
+from django.conf import settings
+import stripe
+
 
 class OrderCreateAPIView(generics.ListCreateAPIView):
     serializer_class = OrderSerializer
@@ -77,3 +80,40 @@ class OrderCancelAPIView(generics.GenericAPIView):
             order.save()
 
         return Response(OrderSerializer(order).data)
+
+
+class PayOrderAPIView(generics.GenericAPIView):
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Order.objects.filter(user=self.request.user)
+
+    def post(self,request,pk):
+        stripe.api_key = settings.STRIPE_SECRET_KEY
+
+        order = self.get_object()
+        if order.status != Order.Status.PENDING:
+            raise ValidationError('This order is not waiting for payment.')
+
+        item_list = []
+        for item in order.items.all():
+            item_list.append({
+               'price_data': {
+                   'currency':'eur',
+                   'unit_amount':int(item.unit_price*100),
+                   'product_data':{'name':item.product.name},
+                },
+                'quantity':item.quantity,
+            })
+
+        session = stripe.checkout.Session.create(
+            mode='payment',
+            line_items=item_list,
+            metadata={'order_id': str(order.id)},
+            success_url=f'{settings.SITE_URL}/paid/',
+            cancel_url=f'{settings.SITE_URL}/cancelled/',
+        )
+
+        return Response({'checkout_url': session.url})
+
+        
