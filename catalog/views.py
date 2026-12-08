@@ -1,14 +1,21 @@
-from rest_framework import generics
+from rest_framework import generics,filters
 from .models import Product,Category
 from .serializers import ProductSerializer, CategorySerializer
 from .permissions import IsAdminOrReadOnly
+from django_filters.rest_framework import DjangoFilterBackend
+from .filters import ProductFilter
+
 
 
 class ProductListAPIView(generics.ListCreateAPIView):
     queryset = Product.objects.filter(is_active = True)
     serializer_class = ProductSerializer
     permission_classes = [IsAdminOrReadOnly]
-
+    filter_backends = [DjangoFilterBackend,filters.SearchFilter, filters.OrderingFilter]
+    filterset_class = ProductFilter
+    search_fields = ['name','description']
+    ordering_fields = ['price', 'created_at']
+    
 
 class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     
