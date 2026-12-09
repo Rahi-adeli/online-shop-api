@@ -4,6 +4,8 @@ from .serializers import ProductSerializer, CategorySerializer
 from .permissions import IsAdminOrReadOnly
 from django_filters.rest_framework import DjangoFilterBackend
 from .filters import ProductFilter
+from django.core.cache import cache
+from rest_framework.response import Response
 
 
 
@@ -15,6 +17,16 @@ class ProductListAPIView(generics.ListCreateAPIView):
     filterset_class = ProductFilter
     search_fields = ['name','description']
     ordering_fields = ['price', 'created_at']
+
+    def list(self,request,*args,**kwargs):
+        key = f'product:list:{request.get_full_path()}'
+        data = cache.get(key)
+
+        if data is None:
+            response = super().list(request,*args,**kwargs)
+            cache.set(key, response.data, 300)
+            return response
+        return Response(data)
     
 
 class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):

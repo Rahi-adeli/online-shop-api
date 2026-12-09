@@ -11,6 +11,7 @@ pillow==13.0.0
 psycopg==3.3.9
 psycopg-binary==3.3.9
 PyJWT==2.15.1
+redis==8.2.0
 requests==2.34.2
 sqlparse==0.6.1
 typing_extensions==4.16.0
