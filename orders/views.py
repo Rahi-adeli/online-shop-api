@@ -7,17 +7,17 @@ from cart.models import Cart
 from catalog.models import Product
 from .models import Order, OrderItem
 from .serializers import OrderSerializer
-from django.conf import settings
-
-
 
 class OrderCreateAPIView(generics.ListCreateAPIView):
     serializer_class = OrderSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Order.objects.filter(user = self.request.user).order_by('-created_at')
-
+        return (
+            Order.objects.filter(user = self.request.user)
+            .order_by('-created_at')
+            .prefetch_related('items__product__category')
+        )
     def create(self, request, *args, **kwargs):
         with transaction.atomic():
             cart, created = Cart.objects.get_or_create(user=request.user)
@@ -54,8 +54,9 @@ class OrderDetailAPIView(generics.RetrieveAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Order.objects.filter(user=self.request.user)
-
+        return ( Order.objects.filter(user=self.request.user)
+        .prefetch_related('items__product__category')
+        )
 
 class OrderCancelAPIView(generics.GenericAPIView):
     serializer_class = OrderSerializer

@@ -8,7 +8,7 @@ from .filters import ProductFilter
 
 
 class ProductListAPIView(generics.ListCreateAPIView):
-    queryset = Product.objects.filter(is_active = True)
+    queryset = Product.objects.filter(is_active = True).select_related('category')
     serializer_class = ProductSerializer
     permission_classes = [IsAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend,filters.SearchFilter, filters.OrderingFilter]
@@ -29,8 +29,8 @@ class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         if self.request.user.is_staff:
-            return Product.objects.all()
-        return Product.objects.filter(is_active = True)
+            return Product.objects.all().select_related('category')
+        return Product.objects.filter(is_active = True).select_related('category')
 
 class CategoryListAPIView(generics.ListAPIView):
     queryset = Category.objects.all()
