@@ -11,7 +11,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
         model = OrderItem
         fields = ['id','product','quantity','unit_price','line_total']
 
-    def get_line_total(self,obj):
+    def get_line_total(self,obj)-> float:
         return obj.unit_price*obj.quantity
 
 
@@ -23,7 +23,7 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = ['id', 'status', 'created_at', 'items', 'total']
 
-    def get_total(self,obj):
+    def get_total(self,obj)-> float:
         return sum(items.unit_price*items.quantity for items in obj.items.all())
 
 

@@ -50,7 +50,7 @@ class CartItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('not enough in stock')
         return attrs
 
-    def get_line_total (self,obj):
+    def get_line_total (self,obj)-> float:
         return obj.product.price * obj.quantity
 
 
@@ -76,5 +76,5 @@ class CartSerializer(serializers.ModelSerializer):
         model = Cart
         fields = ['id','items','total']
 
-    def get_total(self,obj):
+    def get_total(self,obj)-> float:
         return sum(item.product.price*item.quantity for item in obj.items.all())
