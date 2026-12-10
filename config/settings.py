@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'django_filters',
+    'drf_spectacular',
     'accounts',
     'catalog',
     'cart',
@@ -132,7 +133,9 @@ REST_FRAMEWORK = {
     'PAGE_SIZE':20,
 
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',)
+        'rest_framework_simplejwt.authentication.JWTAuthentication',),
+
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 
@@ -147,4 +150,10 @@ CACHES = {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
         'LOCATION': env('REDIS_URL', default='redis://127.0.0.1:6379/1'),
     }
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Online Shop API',
+    'DESCRIPTION': 'REST API for an online shop: catalog, cart, orders, JWT auth.',
+    'VERSION': '1.0.0',
 }
